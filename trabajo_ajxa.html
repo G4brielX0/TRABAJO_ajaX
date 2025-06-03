@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laboratorio JS y AJAX</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f2f2f2; }
+    h2 { color: #333; }
+    section { margin-bottom: 30px; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    input, button, textarea { margin: 5px 0; display: block; width: 100%; padding: 8px; }
+    p { background: #e9e9e9; padding: 10px; border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <h1>Laboratorio - JavaScript y AJAX</h1>
+
+  <section>
+    <h2>1. Palíndromo</h2>
+    <input type="text" id="palabra" placeholder="Escribe una palabra">
+    <button onclick="esPalindromo()">Comprobar</button>
+    <p id="resultadoPalindromo"></p>
+  </section>
+
+  <section>
+    <h2>2. Comparar dos números</h2>
+    <input type="number" id="num1" placeholder="Número 1">
+    <input type="number" id="num2" placeholder="Número 2">
+    <button onclick="compararNumeros()">Comparar</button>
+    <p id="resultadoComparar"></p>
+  </section>
+
+  <section>
+    <h2>3. Mostrar vocales</h2>
+    <input type="text" id="fraseVocales" placeholder="Escribe una frase">
+    <button onclick="mostrarVocales()">Mostrar vocales</button>
+    <p id="vocalesResultado"></p>
+  </section>
+
+  <section>
+    <h2>4. Contar vocales</h2>
+    <input type="text" id="fraseContar" placeholder="Escribe una frase">
+    <button onclick="contarVocales()">Contar vocales</button>
+    <p id="conteoVocales"></p>
+  </section>
+
+  <section>
+    <h2>5-9. AJAX</h2>
+    <input type="text" id="urlInput" placeholder="Introduce una URL">
+    <button onclick="hacerPeticion()">Mostrar Contenidos</button>
+
+    <h3>Estados de la petición</h3>
+    <p id="estadoPeticion"></p>
+
+    <h3>Contenido recibido</h3>
+    <div id="contenidoRespuesta" style="white-space: pre-wrap; background:#fff; border:1px solid #ccc; padding:10px;"></div>
+
+    <h3>Cabeceras HTTP</h3>
+    <pre id="cabecerasRespuesta"></pre>
+
+    <h3>Código de estado</h3>
+    <p id="codigoEstado"></p>
+  </section>
+
+  <script>
+    // JS 1
+    function esPalindromo() {
+      const palabra = document.getElementById("palabra").value.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const invertida = palabra.split('').reverse().join('');
+      document.getElementById("resultadoPalindromo").innerText = palabra === invertida ? "Es un palíndromo" : "No es un palíndromo";
+    }
+
+    // JS 2
+    function compararNumeros() {
+      const a = parseFloat(document.getElementById("num1").value);
+      const b = parseFloat(document.getElementById("num2").value);
+      const resultado = a > b ? "El mayor es: " + a : (a < b ? "El mayor es: " + b : "Son iguales");
+      document.getElementById("resultadoComparar").innerText = resultado;
+    }
+
+    // JS 3
+    function mostrarVocales() {
+      const frase = document.getElementById("fraseVocales").value.toLowerCase();
+      const vocales = frase.match(/[aeiou]/g);
+      document.getElementById("vocalesResultado").innerText = vocales ? `Vocales: ${[...new Set(vocales)].join(', ')}` : "No se encontraron vocales.";
+    }
+
+    // JS 4
+    function contarVocales() {
+      const frase = document.getElementById("fraseContar").value.toLowerCase();
+      const conteo = { a: 0, e: 0, i: 0, o: 0, u: 0 };
+      for (let letra of frase) {
+        if (conteo.hasOwnProperty(letra)) conteo[letra]++;
+      }
+      document.getElementById("conteoVocales").innerText =
+        `A: ${conteo.a}, E: ${conteo.e}, I: ${conteo.i}, O: ${conteo.o}, U: ${conteo.u}`;
+    }
+
+    // AJAX
+    window.onload = () => {
+      document.getElementById("urlInput").value = window.location.href;
+    };
+
+    function hacerPeticion() {
+      const url = document.getElementById("urlInput").value;
+      const xhr = new XMLHttpRequest();
+      xhr.open("GET", url, true);
+
+      xhr.onreadystatechange = function() {
+        let estado;
+        switch (xhr.readyState) {
+          case 0: estado = "No iniciada"; break;
+          case 1: estado = "Conexión establecida"; break;
+          case 2: estado = "Petición recibida"; break;
+          case 3: estado = "Procesando"; break;
+          case 4: estado = "Completada"; break;
+        }
+        document.getElementById("estadoPeticion").innerText = estado;
+
+        if (xhr.readyState === 4) {
+          document.getElementById("contenidoRespuesta").innerText = xhr.responseText;
+          document.getElementById("cabecerasRespuesta").innerText = xhr.getAllResponseHeaders();
+          document.getElementById("codigoEstado").innerText = `${xhr.status} - ${xhr.statusText}`;
+        }
+      };
+
+      xhr.send();
+    }
+  </script>
+</body>
+</html>
